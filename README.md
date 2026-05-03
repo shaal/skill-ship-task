@@ -7,7 +7,7 @@ A [Claude Code](https://claude.com/claude-code) skill that runs a four-phase wor
 When invoked (e.g. `/ship-task`, or "ship the next task"), the skill runs four phases in strict order:
 
 1. **Complete the next task** — from a task document or a beads (`br` / `beads_rust`) backlog.
-2. **Confidence check** — self-report confidence 0–100% with specific gaps and what was verified; iterate until ≥95%. Optionally escalate to an external Grok second opinion (user relays the prompt and response) when confidence stalls on genuine uncertainty.
+2. **Confidence check (4-axis rubric)** — score the change on four 0–25 axes: **Requirements Fit**, **Functional Robustness**, **Verification Evidence**, **System Safety & Integration**. Each axis demands concrete evidence (executed tests, probes, real-environment runs — not "I read the code"). Total must be **≥95 with no axis below 15**, no rounding. Iterate until the gate passes. Optionally escalate to an external Grok second opinion (user relays the prompt and response) when confidence stalls on genuine uncertainty.
 3. **Update documentation** — only what actually changed or was learned this session.
 4. **Commit** — via the project's `/commit` skill if present, otherwise a plain `git` commit. Does not push unless asked.
 

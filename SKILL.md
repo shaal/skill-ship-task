@@ -39,27 +39,79 @@ Once the task is identified:
 
 ## Phase 2 — Confidence check (loop until ≥95%)
 
-State your confidence explicitly, in this format:
+Confidence is **not a gut number**. It's the arithmetic sum of four 0–25 axes, each scored against concrete evidence. The structure is the whole point: it forces gaps to be named instead of hand-waved.
 
-> **Confidence: N%**
+### The four axes
+
+Each axis is scored 0–25. Total 0–100. Gate: **≥95 AND no axis below 15.**
+
+1. **Requirements Fit** (0–25) — Does the change *exactly* solve the task as specified? Scope, success criteria, acceptance conditions all met. No tangents, no omissions, no "elegant solution to the wrong problem."
+
+2. **Functional Robustness** (0–25) — Happy path AND relevant edge cases / failure modes / boundaries / concurrency / state transitions behave as expected. Crashes, retries, reconnects, race conditions, partial-failure handling all considered.
+
+3. **Verification Evidence** (0–25) — Claims are *proven* by executed tests, probes, logs, headless-browser runs, or real-environment checks — not asserted by code inspection. "I read the code and it looks right" is not evidence.
+
+4. **System Safety & Integration** (0–25) — Verified against *real* dependencies (no mocks-only). Blast radius assessed. Reversible. No regressions in other services/pages. Observability hooks where needed.
+
+### Per-axis scoring anchors
+
+Quote these to yourself before assigning a number:
+
+- **20–25**: Exhaustive evidence. Real integration / staging runs, fuzz or property tests where applicable, full coverage of the edges named in the task, blast radius explicitly measured or proven negligible.
+- **12–19**: Solid but with gaps. Unit tests + one manual probe; some edges reasoned but not exercised; one dep still mocked.
+- **5–11**: Mostly inspection plus happy-path tests. Some real verification, clearly incomplete.
+- **0–4**: Hand-wavy. No real evidence.
+
+### Required output format
+
+Output exactly this shape, every time:
+
+> **Phase 2 — Confidence Gate**
 >
-> What's driving this number:
-> - [specific gap, risk, or uncertainty]
-> - [specific gap, risk, or uncertainty]
+> **1. Requirements Fit: X/25**
+> - Evidence:
+>   - [concrete action — e.g. "task spec said 'render UFC + MLB filter pills'; both rendered, screenshot at /tmp/...png"]
+>   - [concrete action]
+> - To honestly score 25 I would need to: [one concrete piece of work, or "already at 25"]
+> - Self-critique: [one sentence on what could still be wrong]
 >
-> What I verified:
-> - [what you actually tested / checked]
+> **2. Functional Robustness: X/25**
+> - Evidence: [...]
+> - To honestly score 25 I would need to: [...]
+> - Self-critique: [...]
+>
+> **3. Verification Evidence: X/25**
+> - Evidence: [...]
+> - To honestly score 25 I would need to: [...]
+> - Self-critique: [...]
+>
+> **4. System Safety & Integration: X/25**
+> - Evidence: [...]
+> - To honestly score 25 I would need to: [...]
+> - Self-critique: [...]
+>
+> **Total: X/100. Gate (≥95 AND no axis <15): [PASS / FAIL]**
+>
+> If PASS: "I am ready to commit."
+> If FAIL: "Addressing [specific axis] before re-scoring."
 
-Honest numbers only. Calibration guide:
+### Discipline rules
 
-| Range | What it means |
-|-------|---------------|
-| 95–100% | Tested the change, edge cases considered, no known gaps |
-| 80–94% | Works for the happy path, but untested branches or unclear requirements remain |
-| 60–79% | Significant unknowns — likely missing test coverage or a skipped edge case |
-| <60% | Don't report this — go fix the obvious gaps first, then re-assess |
+- **Total is the strict arithmetic sum.** No rounding up. 23+24+24+24 = 95, passes. 23+24+24+23 = 94, fails — go fix something.
+- **Per-axis floor: any axis <15 fails the gate even if total ≥95.** Stops the "compensate one weak axis with three strong ones" pattern. A 25/25/25/20 = 95 passes; a 25/25/25/14 = 89 fails for both reasons.
+- **Any axis <20 in a passing score requires a one-paragraph justification** of why that gap is acceptable for this specific task.
+- **Evidence must be concrete actions taken, not claims.** "Tested the function" is not evidence. "`mix test test/foo_test.exs:42` → 12 assertions green" is evidence.
+- **Iterate, don't inflate.** If gate fails, do the work named in the lowest-scoring axis's "to honestly score 25" line, then re-score from scratch. Don't bump numbers without new evidence.
 
-**If below 95%:** Address the specific gaps you listed. Do not hand-wave. Then re-state confidence. Repeat until ≥95%.
+### Non-applicable axes
+
+Some tasks legitimately have no surface for one or more axes (e.g. a pure rename refactor has no new "Requirements Fit" surface beyond "the rename is consistent"; a docs-only change has no "System Safety & Integration").
+
+**Do not score N/A axes 25/25 by default — that rubber-stamps them.** Instead:
+
+> "Axis [N] is N/A for this task because [one-sentence justification]. Re-weighting remaining axes to ~33.3% each (or 50% each if two are N/A). Gate: ≥95 of the re-weighted total, AND no remaining axis below 15."
+
+The re-weighted total is still on a 100-point scale (each remaining axis × the new per-axis maximum). Two N/A axes max out at 50/50; one N/A axis max at 33/33/33+1 → cap at 100. Math stays simple; the *justification* is the work.
 
 ### Optional escalation — Grok second opinion
 
@@ -155,5 +207,8 @@ Do **not** push unless the user explicitly asks.
 
 - Reporting "99% confident" on the first attempt for a non-trivial change — that's a tell that you didn't actually introspect
 - Skipping Phase 2 because "the change is small" — small changes are where confidence checks catch the silly mistakes
+- Scoring four 24s by default — the rubric is meant to *find* the weak axis, not produce a flat ribbon. If your first pass is 24/24/24/24, you skipped the introspection. Re-score with the per-axis evidence requirements taken seriously.
+- Marking an axis N/A to dodge it. N/A means "this task literally has no surface for this axis" (e.g. docs-only change for "Functional Robustness"), not "I didn't bother to verify."
+- Confusing claims with evidence. "I checked the edge case" is a claim. "Ran `bd show qh-XX` to confirm acceptance criteria; ran the LiveView test asserting the empty-list path; manually clicked the button in dev-browser and screenshotted the empty state at /tmp/foo.png" is evidence.
 - Updating docs in Phase 3 that weren't affected by this session — keep the diff tight
-- Running Phase 4 before the user has acknowledged the confidence number
+- Running Phase 4 before the user has acknowledged the confidence gate result
