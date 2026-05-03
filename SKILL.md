@@ -125,7 +125,7 @@ If you can't credibly get to 95% (e.g., the requirement is genuinely ambiguous, 
 Review what was learned or changed this session and update anything that's now stale or incomplete. Candidates:
 
 - **README.md** — if user-facing behavior, setup, or commands changed
-- **CLAUDE.md / AGENTS.md** — if conventions, gotchas, or workflows were clarified
+- **CLAUDE.md / AGENTS.md** — if conventions, gotchas, or workflows were clarified. Edit the *narrowest* file that covers the change (per-service / per-package over the repo root); only touch the root file if the lesson is genuinely cross-cutting policy. Nested CLAUDE.md/AGENTS.md auto-load when work touches their subtree, so root edits about service-specific details just rot.
 - **Inline comments** — only where logic is non-obvious (do not add comments to self-evident code)
 - **Beads task notes** — if using beads, `br update <id>` to reflect outcome/decisions
 - **Spec or design doc** — if the task referenced one and the implementation diverged
