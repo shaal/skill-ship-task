@@ -1,5 +1,7 @@
 # ship-task
 
+> ⚠️ **Moved & renamed.** This skill now lives in **[shipyard](https://github.com/shaal/shipyard)** as **`/ship`** — bundled with the `/ship-next` command and the cross-platform `shipyard` loop CLI that drains a backlog one gated commit at a time. Install with `npm i -g @shaal/shipyard && shipyard init`. **This repo is archived** and no longer maintained.
+
 A [Claude Code](https://claude.com/claude-code) skill that runs a four-phase workflow to complete and ship a task end-to-end, with a confidence gate before commit.
 
 ## What it does
